@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinâmica - Turfe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h3 class="title">TURFE</h3>
+    <div class="form">
+        <p>
+            Quantidade de cavalos:
+            <input type="text" id="ipt_cavalos">
+        </p>
+        <p>
+            Tamanho do turfe:
+            <input type="text" id="ipt_tamanho">
+        </p>
+        <button onclick="cadastrar()">Cadastrar Corrida</button><br><br>
+        <button onclick="corrida()">Dar largada</button>
+
+    </div>
+    <br>
+    <div id="div_msg"></div> <br>
+    <div id="exibir"></div>
+</body>
+
+</html>
+
+<script>
+    const vt_cavalos = []
+    const vt_rodadas = []
+    
+    function cadastrar() {
+
+        // escrever mensagem de cadastro para cad cavalo registrado.
+        //colocar input no cadastro
+
+        //alterar innrer html
+        let msg = ''
+        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
+            let ax_qtd = Number(ipt_cavalos.value)
+            let vt_nomes = []
+            for (let i = 0; i < ax_qtd; i++) {
+                let nome = prompt(`Digite o nome ${i + 1}º cavalo:`)
+                vt_nomes.push(nome)
+
+                let cavalo = {
+                    id: i + 1,
+                    nome: nome,
+                    posicao: 0,
+                    vell: 0
+                }
+                vt_cavalos.push(cavalo)
+            }
+            vt_rodadas.push(vt_cavalos)
+
+            // inserir mensagem para cadastro dos cavalos
+
+        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
+    }
+
+    // modelo para incrementar a posição do cavalo (vell)
+
+
+    //botar uma repetição para jogar o valor para o cavalo
+
+
+    // criar lógica da corrida
+    function corrida() {
+        if (ipt_tamanho.value >= 1 && ipt_tamanho.value <= 10) {
+            let n_rodadas = Number(ipt_tamanho.value)
+            for (let i = 0; i < n_rodadas; i++) {
+                let rodada = {
+                    numero: i + 1,
+                    cavalos: []
+                }
+
+                for (let c = 0; c < vt_cavalos.length; c++) {
+                    let random = Number((Math.random() * 2 + 7).toFixed(1))
+                    let cavalo = vt_cavalos[c]
+                    cavalo.vell = random
+                    cavalo.posicao += random
+                    console.log(cavalo)
+                    rodada.cavalos.push(cavalo)
+                }
+
+                vt_rodadas.push(rodada)
+            }
+            // console.log(vt_rodadas)
+
+        } else alert("Insira um número de rodadas maior do que 0 e menor ou igual a 10")
+
+    }
+    function podio(params) {
+
+    }
+</script>
