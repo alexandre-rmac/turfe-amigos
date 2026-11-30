@@ -124,29 +124,32 @@
     let podioTimeout = null
 
     function prepararNomes() {
-        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
-            let ax_qtd = Number(ipt_cavalos.value)
-            let htmlInputs = ''
-            for (let i = 0; i < ax_qtd; i++) {
-                htmlInputs += `
+        if (ipt_tamanho.value >= 1 && ipt_tamanho.value <= 10) {
+            if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
+                let ax_qtd = Number(ipt_cavalos.value)
+                let htmlInputs = ''
+                for (let i = 0; i < ax_qtd; i++) {
+                    htmlInputs += `
                     <div class="campo-nome-div cor-${i}">
                         <label for="ipt_nome_${i}">Nome do ${i + 1}º cavalo (${vt_mitologia[i]}):</label>
                         <input type="text" id="ipt_nome_${i}" placeholder="Digite o nome do ${i + 1}º cavalo">
                     </div>
                 `
-            }
-            div_inputs_nomes.innerHTML = htmlInputs
-            div_msg.innerHTML = ''
-            area_largada.style.display = 'none'
+                }
+                div_inputs_nomes.innerHTML = htmlInputs
+                div_msg.innerHTML = ''
+                area_largada.style.display = 'none'
 
-            tela_1.style.display = 'none'
-            tela_2.style.display = 'flex'
-            etapa_2.className = 'etapa ativa'
-        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 7")
+                tela_1.style.display = 'none'
+                tela_2.style.display = 'flex'
+                etapa_2.className = 'etapa ativa'
+            } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 7")
+        } else alert("Insira um número de rodadas maior do que 0 e menor ou igual a 10")
     }
 
     function cadastrar() {
         let msg = ''
+
         if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
             vt_cavalos.length = 0
             let ax_qtd = Number(ipt_cavalos.value)
@@ -187,46 +190,46 @@
             area_largada.style.display = 'flex'
 
         } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 7")
+
     }
 
     function corrida() {
-        if (ipt_tamanho.value >= 1 && ipt_tamanho.value <= 10) {
-            if (vt_cavalos.length > 1) {
-                vt_rodadas.length = 0
+
+        if (vt_cavalos.length > 1) {
+            vt_rodadas.length = 0
+            for (let c = 0; c < vt_cavalos.length; c++) {
+                vt_cavalos[c].posicao = 0
+                vt_cavalos[c].vell = 0
+            }
+
+            let n_rodadas = Number(ipt_tamanho.value)
+            for (let i = 0; i < n_rodadas; i++) {
+                const rodada = {
+                    numero: i + 1,
+                    cavalos: []
+                }
+
                 for (let c = 0; c < vt_cavalos.length; c++) {
-                    vt_cavalos[c].posicao = 0
-                    vt_cavalos[c].vell = 0
+                    let vell = Number((Math.random() * 2 + 7).toFixed(1))
+                    let posicaoAnterior = vt_cavalos[c].posicao
+                    vt_cavalos[c].vell = vell
+                    vt_cavalos[c].posicao += vell
+
+                    rodada.cavalos.push({
+                        id: vt_cavalos[c].id,
+                        nome: vt_cavalos[c].nome,
+                        vell: vt_cavalos[c].vell,
+                        posicao: vt_cavalos[c].posicao,
+                    })
                 }
 
-                let n_rodadas = Number(ipt_tamanho.value)
-                for (let i = 0; i < n_rodadas; i++) {
-                    const rodada = {
-                        numero: i + 1,
-                        cavalos: []
-                    }
+                vt_rodadas.push(rodada)
+            }
 
-                    for (let c = 0; c < vt_cavalos.length; c++) {
-                        let vell = Number((Math.random() * 2 + 7).toFixed(1))
-                        let posicaoAnterior = vt_cavalos[c].posicao
-                        vt_cavalos[c].vell = vell
-                        vt_cavalos[c].posicao += vell
+            podio()
 
-                        rodada.cavalos.push({
-                            id: vt_cavalos[c].id,
-                            nome: vt_cavalos[c].nome,
-                            vell: vt_cavalos[c].vell,
-                            posicao: vt_cavalos[c].posicao,
-                        })
-                    }
+        } else alert("Cadastre pelo menos 2 cavalos para corrida")
 
-                    vt_rodadas.push(rodada)
-                }
-
-                podio()
-
-            } else alert("Cadastre pelo menos 2 cavalos para corrida")
-
-        } else alert("Insira um número de rodadas maior do que 0 e menor ou igual a 10")
 
     }
 
