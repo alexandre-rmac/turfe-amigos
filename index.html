@@ -7,7 +7,9 @@
     <title>Dinâmica - Turfe</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="mitologia.css">
 </head>
 
@@ -22,34 +24,20 @@
             <h3 class="title">TURFE</h3>
 
             <div class="stepper">
-                <div class="etapa ativa" id="etapa_1">
-                    <span>1</span>
-                    <b>Cadastro</b>
-                </div>
+                <div class="etapa ativa" id="etapa_1"><span>1</span><b>Cadastro</b></div>
                 <div class="etapa-linha"></div>
-                <div class="etapa" id="etapa_2">
-                    <span>2</span>
-                    <b>Nomes</b>
-                </div>
+                <div class="etapa" id="etapa_2"><span>2</span><b>Nomes</b></div>
                 <div class="etapa-linha"></div>
-                <div class="etapa" id="etapa_3">
-                    <span>3</span>
-                    <b>Corrida</b>
-                </div>
+                <div class="etapa" id="etapa_3"><span>3</span><b>Corrida</b></div>
                 <div class="etapa-linha"></div>
-                <div class="etapa" id="etapa_4">
-                    <span>4</span>
-                    <b>Placar</b>
-                </div>
+                <div class="etapa" id="etapa_4"><span>4</span><b>Placar</b></div>
             </div>
         </header>
 
         <main class="palco-telas">
             <section id="tela_1" class="card-templo tela-unica">
-                <span class="canto tl"></span>
-                <span class="canto tr"></span>
-                <span class="canto bl"></span>
-                <span class="canto br"></span>
+                <span class="canto tl"></span><span class="canto tr"></span>
+                <span class="canto bl"></span><span class="canto br"></span>
 
                 <span class="ornamento">✦ ETAPA 1 DE 4 ✦</span>
                 <h4 class="subtitulo-card">Invocação dos Corredores</h4>
@@ -71,10 +59,8 @@
             </section>
 
             <section id="tela_2" class="card-templo tela-unica" style="display: none;">
-                <span class="canto tl"></span>
-                <span class="canto tr"></span>
-                <span class="canto bl"></span>
-                <span class="canto br"></span>
+                <span class="canto tl"></span><span class="canto tr"></span>
+                <span class="canto bl"></span><span class="canto br"></span>
 
                 <span class="ornamento">✦ ETAPA 2 DE 4 ✦</span>
                 <h4 class="subtitulo-card">Batismo dos Corredores</h4>
@@ -93,21 +79,18 @@
             </section>
 
             <section id="tela_3" class="card-templo tela-larga" style="display: none;">
-                <span class="canto tl"></span>
-                <span class="canto tr"></span>
-                <span class="canto bl"></span>
-                <span class="canto br"></span>
+                <span class="canto tl"></span><span class="canto tr"></span>
+                <span class="canto bl"></span><span class="canto br"></span>
 
                 <div class="header-mini">
                     <h4>Pista Reta dos Deuses — Etapa 3 de 4</h4>
-                    <span id="lbl_rodadas_pista">Disputa em andamento</span>
+                    <div class="header-dir">
+                        <span id="lbl_rodadas_pista">Disputa em andamento</span>
+                        <button class="btn btn-gold btn-mini" onclick="irPlacar()">Pular corrida</button>
+                    </div>
                 </div>
 
                 <div id="exibir_pista" class="pista-palco"></div>
-
-                <div class="grupo-botoes-unico">
-                    <button class="btn btn-gold" onclick="irPlacar()">Ver Placar Final</button>
-                </div>
             </section>
 
             <section id="tela_4" class="tela-placar" style="display: none;">
@@ -129,6 +112,16 @@
     const vt_rodadas = []
     const vt_mitologia = ['Unicórnio', 'Centauro', 'Mula-sem-cabeça', 'Pégaso', 'Kirin', 'Sleipnir', 'Shadhavarr']
     const vt_imagens = ['unicornio', 'centauro', 'mula-sem-cabeca', 'pegaso', 'kirin', 'sleipnir', 'shadhavarr']
+
+    // Animação (só apresentação; não interfere no resultado)
+    const MS_RODADA = 1200      // duração de cada rodada na pista
+    const MS_LARGADA = 2800     // contagem regressiva 3-2-1-JÁ! antes da largada
+    const MS_ATE_PODIO = 1500   // pausa depois que o último chega
+    const P0 = 0.07             // posição inicial (fração da largura da pista)
+    const P1 = 0.90             // posição do líder ao fim da corrida
+    const pistaDim = { w: 0, runner: 0 }
+    let animId = null
+    let podioTimeout = null
 
     function prepararNomes() {
         if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
@@ -236,6 +229,7 @@
         } else alert("Insira um número de rodadas maior do que 0 e menor ou igual a 10")
 
     }
+
     function podio(params) {
         let ultima_rodada = vt_rodadas.length - 1
 
@@ -268,58 +262,55 @@
 
         let campeao = ranking[0]
         let mitologiaCampeao = vt_mitologia[campeao.id - 1]
-        let campeaoEhPegaso = mitologiaCampeao == 'Pégaso'
 
-        let pistasSvg = ''
+        // ---------- Pista ----------
+        const nRaias = cavalosFinais.length
+        let faixasHtml = ''
         let corredoresHtml = ''
-        for (let c = 0; c < cavalosFinais.length; c++) {
+        for (let c = 0; c < nRaias; c++) {
             let cav = cavalosFinais[c]
-            let yRaia = 41 + c * 28
-            let percentualRodada = ((cav.posicao / maiorPosicao) * 100).toFixed(1)
-            let iconeCavalo = vt_mitologia[cav.id - 1] == 'Pégaso' ? '🪽🐎' : '🐎'
+            let arquivo = vt_imagens[cav.id - 1]
+            let base = ((c + 1) / nRaias * 100).toFixed(3)
 
-            pistasSvg += `
-                <line x1="66" y1="${yRaia}" x2="694" y2="${yRaia}" class="raia-svg raia-cor-${c}"/>
+            faixasHtml += `
+                <div class="faixa-raia ${c % 2 ? 'par' : ''}" style="top: ${(c / nRaias * 100).toFixed(3)}%; height: ${(100 / nRaias).toFixed(3)}%;"></div>
+                <div class="raia-linha cor-${c}" style="top: calc(${base}% - 6px);"></div>
             `
 
+            // sprite do tipo (imagens/<tipo>.svg); sem arquivo (ex.: Shadhavarr) cai no emoji
             corredoresHtml += `
-                <div class="cavalo-pista raia-path-${c} cor-${c}" style="--destino: ${percentualRodada}%;">
+                <div class="corredor cor-${c}" style="top: calc(${base}% - 6px);">
                     <span class="cavalo-tag">0${cav.id} • ${cav.nome}</span>
-                    <span class="cavalo-icone">${iconeCavalo}</span>
+                    <span class="corpo">
+                        <img class="sprite" src="imagens/${arquivo}.svg" alt="${vt_mitologia[cav.id - 1]}"
+                            onerror="this.outerHTML='<span class=&quot;sprite-emoji&quot;>🐎</span>'">
+                    </span>
+                    <span class="posto"></span>
                 </div>
             `
         }
 
-        lbl_rodadas_pista.innerHTML = `${vt_rodadas.length} rodadas disputadas`
+        lbl_rodadas_pista.innerHTML = `Rodada 0 de ${vt_rodadas.length}`
 
         exibir_pista.innerHTML = `
-            <div class="pista-container">
-                <svg viewBox="0 0 760 250" class="svg-oval">
-                    <rect x="16" y="14" width="728" height="222" rx="14" ry="14" class="borda-externa"/>
-                    <rect x="22" y="20" width="716" height="210" rx="10" ry="10" class="areia-oval"/>
-                    ${pistasSvg}
-                    <line x1="66" y1="20" x2="66" y2="230" class="linha-chegada"/>
-                    <line x1="694" y1="20" x2="694" y2="230" class="linha-chegada"/>
-                    <text x="380" y="122" text-anchor="middle" class="texto-arena" opacity="0.22">PISTA SAGRADA</text>
-                    <text x="380" y="138" text-anchor="middle" class="subtexto-arena" opacity="0.25">LARGADA ➔ CHEGADA</text>
-                </svg>
-                ${corredoresHtml}
+            <div class="pista-container" style="--n: ${nRaias};">
+                <div class="pista-areia" id="pista" data-n="${nRaias}">
+                    ${faixasHtml}
+                    <div class="linha-largada"></div>
+                    <div class="faixa-chegada"></div>
+                    ${corredoresHtml}
+                    <div class="contagem" id="contagem"></div>
+                </div>
             </div>
         `
 
-        let bannerVitoria = campeaoEhPegaso
-            ? `<div class="banner-vitoria pegaso-vitoria">🪽 BENÇÃO CELESTE DE PÉGASO • ${campeao.nome} VOOU PARA A VITÓRIA 🪽</div>`
-            : `<div class="banner-vitoria campeao-vitoria">✦ GRANDE CAMPEÃO DO OLIMPO • ${campeao.nome} (${mitologiaCampeao}) ✦</div>`
-
+        // ---------- Placar ----------
         let htmlPlacar = `
-            <div class="card-templo box-podio ${campeaoEhPegaso ? 'podio-pegaso' : 'podio-campeao'}">
-                <div class="header-mini">
-                    <h4>🏆 Pódio Final — Etapa 4 de 4</h4>
-                    <span>${campeaoEhPegaso ? '🪽 Glória de Pégaso' : 'Por posição acumulada'}</span>
-                </div>
-                ${bannerVitoria}
+            <div class="card-templo box-podio podio-campeao">
+
                 <div class="imagem-vencedor">
-                    <img src="imagens/${vt_imagens[campeao.id - 1]}.jpg" alt="${mitologiaCampeao}">
+                    <img src="imagens/${vt_imagens[campeao.id - 1]}.jpg" alt="${mitologiaCampeao}"
+                        onerror="this.onerror=null; this.src='imagens/${vt_imagens[campeao.id - 1]}.svg'">
                 </div>
                 <div class="podio-degraus">
                     <div class="degrau prata">
@@ -332,8 +323,8 @@
                         </div>
                     </div>
 
-                    <div class="degrau ouro ${campeaoEhPegaso ? 'degrau-pegaso' : 'degrau-vencedor'}">
-                        <span class="coroa">${campeaoEhPegaso ? '🪽👑' : '👑'}</span>
+                    <div class="degrau ouro degrau-vencedor">
+                        <span class="coroa">👑</span>
                         <span class="medalha">1º</span>
                         <strong>${ranking[0].nome}</strong>
                         <small>${vt_mitologia[ranking[0].id - 1]}</small>
@@ -362,7 +353,7 @@
                 </div>
             </div>
 
-            <div class="card-templo box-rodadas ${campeaoEhPegaso ? 'rodadas-pegaso' : ''}">
+            <div class="card-templo box-rodadas">
                 <div class="header-mini">
                     <h4>Registro das Rodadas (vt_rodadas)</h4>
                     <span>Velocidade (s) • Posição acumulada</span>
@@ -407,15 +398,116 @@
         tela_3.style.display = 'flex'
         etapa_3.className = 'etapa ativa'
         etapa_4.className = 'etapa'
+
+        document.body.classList.add('em-corrida')
+        ajustarPista()
+        iniciarAnimacao(maiorPosicao, ranking)
+    }
+
+    // Calcula o tamanho dos cavalos conforme o tamanho real da pista e a quantidade de raias.
+    function ajustarPista() {
+        const pista = document.getElementById('pista')
+        if (!pista || !pista.clientWidth) return
+        const n = Number(pista.dataset.n)
+        const w = pista.clientWidth
+        const raia = pista.clientHeight / n
+        const sprite = Math.max(26, Math.min(120, raia - 32, w * 0.11))
+        pista.style.setProperty('--sprite-h', sprite + 'px')
+        pista.style.setProperty('--runner-w', (sprite * 1.7) + 'px')
+        pistaDim.w = w
+        pistaDim.runner = sprite * 1.7
+    }
+    window.addEventListener('resize', ajustarPista)
+
+    // Anima a pista rodada a rodada usando as posições já calculadas em vt_rodadas.
+    function iniciarAnimacao(maiorPosicao, ranking) {
+        cancelarAnimacao()
+
+        const corredores = document.querySelectorAll('.corredor')
+        const contagem = document.getElementById('contagem')
+        const rotulos = ['3', '2', '1', 'JÁ!']
+        let ultimoRotulo = -1
+        const n = vt_rodadas.length
+        const total = n * MS_RODADA
+        const inicio = performance.now() + MS_LARGADA
+
+        // progresso (0 a 1) do cavalo c ao fim da rodada r; r = -1 é a largada
+        const prog = (c, r) => r < 0 ? 0 : vt_rodadas[r].cavalos[c].posicao / maiorPosicao
+
+        function quadro(agora) {
+            // contagem regressiva
+            const faltam = inicio - agora
+            if (faltam > 0) {
+                const idx = 4 - Math.ceil(faltam / 700)
+                if (idx != ultimoRotulo && contagem) {
+                    ultimoRotulo = idx
+                    contagem.textContent = rotulos[idx]
+                    contagem.classList.remove('pulsa')
+                    void contagem.offsetWidth
+                    contagem.classList.add('pulsa')
+                }
+            } else if (contagem && -faltam > 500) {
+                contagem.style.display = 'none'
+            }
+
+            const t = Math.min(Math.max(agora - inicio, 0), total)
+            const r = Math.min(Math.floor(t / MS_RODADA), n - 1)
+            const f = (t - r * MS_RODADA) / MS_RODADA
+
+            let lider = 0
+            let progLider = -1
+            corredores.forEach((el, c) => {
+                const p = prog(c, r - 1) + (prog(c, r) - prog(c, r - 1)) * f
+                const x = pistaDim.w * (P0 + p * (P1 - P0))
+                el.style.transform = `translateX(${x - pistaDim.runner / 2}px)`
+
+                // galope mais rápido quando a velocidade da rodada é maior
+                const vell = vt_rodadas[r].cavalos[c].vell
+                el.style.setProperty('--galope', (0.5 - (vell - 7) * 0.06).toFixed(2) + 's')
+
+                if (p > progLider) { progLider = p; lider = c }
+            })
+            corredores.forEach((el, c) => el.classList.toggle('lider', c == lider && t > 0))
+            lbl_rodadas_pista.innerHTML = t > 0 ? `Rodada ${Math.min(r + 1, n)} de ${n}` : 'Preparar...'
+
+            if (t >= total) {
+                // último cavalo chegou: para o galope, mostra a colocação e abre o pódio
+                corredores.forEach((el, c) => {
+                    el.classList.add('parado')
+                    el.classList.remove('lider')
+                    const colocacao = ranking.findIndex(rk => rk.id == vt_cavalos[c].id) + 1
+                    el.querySelector('.posto').textContent = colocacao + 'º'
+                    if (colocacao == 1) el.classList.add('campeao')
+                })
+                lbl_rodadas_pista.innerHTML = `${n} rodadas disputadas`
+                animId = null
+                podioTimeout = setTimeout(irPlacar, MS_ATE_PODIO)
+                return
+            }
+            animId = requestAnimationFrame(quadro)
+        }
+        animId = requestAnimationFrame(quadro)
+    }
+
+    function cancelarAnimacao() {
+        if (animId) cancelAnimationFrame(animId)
+        if (podioTimeout) clearTimeout(podioTimeout)
+        animId = null
+        podioTimeout = null
     }
 
     function irPlacar() {
+        cancelarAnimacao()
+        document.body.classList.remove('em-corrida')
         tela_3.style.display = 'none'
         tela_4.style.display = 'flex'
+        tela_4.scrollTop = 0
         etapa_4.className = 'etapa ativa'
     }
 
     function novoCadastro() {
+        cancelarAnimacao()
+        document.body.classList.remove('em-corrida')
         tela_2.style.display = 'none'
         tela_3.style.display = 'none'
         tela_4.style.display = 'none'

@@ -1331,3 +1331,366 @@ body {
 .box-podio .banner-vitoria {
     background-color: rgba(5, 8, 17, 0.65);
 }
+
+
+/* ---- Corredores na pista (sprites svg) ---- */
+.corredor {
+    position: absolute;
+    left: 0;
+    width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    z-index: 3;
+    will-change: transform;
+    --galope: 0.45s;
+}
+
+.corredor .corpo {
+    display: block;
+    transform-origin: 50% 100%;
+    animation: galopeSprite var(--galope) infinite alternate ease-in-out;
+}
+
+/* Se algum svg estiver virado para a esquerda, troque 1 por -1 */
+.corredor .sprite {
+    display: block;
+    height: 24px;
+    width: auto;
+    max-width: 52px;
+    transform: scaleX(var(--sprite-flip, 1));
+    filter: drop-shadow(0 0 5px var(--cor-raia)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.8));
+}
+
+.corredor .sprite-emoji {
+    display: block;
+    font-size: 20px;
+    transform: scaleX(-1);
+}
+
+/* sombra no chão e poeira atrás do cavalo */
+.corredor::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 26px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cor-raia);
+    opacity: 0.5;
+    filter: blur(4px);
+}
+
+.corredor::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(230, 210, 170, 0.55);
+    filter: blur(2px);
+    animation: poeira calc(var(--galope) * 1.6) infinite ease-out;
+}
+
+.corredor.lider .sprite {
+    filter: drop-shadow(0 0 9px var(--cor-raia)) drop-shadow(0 0 5px var(--gold-light)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.8));
+}
+
+.corredor.lider .cavalo-tag {
+    border-color: var(--gold-light);
+}
+
+.corredor.parado .corpo,
+.corredor.parado::after {
+    animation: none;
+}
+
+.corredor .posto {
+    position: absolute;
+    right: -14px;
+    top: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 3px #000;
+}
+
+.corredor.campeao .posto {
+    font-size: 11px;
+    color: #fff;
+    text-shadow: 0 0 8px var(--gold-light);
+}
+
+@keyframes galopeSprite {
+    from { transform: translateY(-2px) rotate(-3deg) scaleY(1.03); }
+    to   { transform: translateY(1.5px) rotate(3deg) scaleY(0.97); }
+}
+
+@keyframes poeira {
+    0%   { transform: translateX(0) scale(0.6); opacity: 0.6; }
+    100% { transform: translateX(-22px) scale(2); opacity: 0; }
+}
+
+/* ---- Placar: pódio em destaque e rodadas abaixo ---- */
+.tela-placar {
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.exibir-container {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: visible;
+}
+
+@media (min-width: 961px) {
+    .exibir-container > .box-podio {
+        max-height: none;
+    }
+}
+
+.exibir-container > .box-podio {
+    height: max(560px, 72dvh);
+    flex-shrink: 0;
+    padding: 16px 24px 0;
+}
+
+/* menos escuro: a arte do campeão aparece quase inteira */
+.imagem-vencedor::after {
+    background: linear-gradient(180deg,
+        rgba(5, 8, 17, 0.35) 0%,
+        rgba(5, 8, 17, 0) 22%,
+        rgba(5, 8, 17, 0) 55%,
+        rgba(5, 8, 17, 0.88) 100%);
+}
+
+.box-rodadas {
+    flex-shrink: 0;
+}
+
+.grid-rodadas {
+    flex: none;
+    overflow: visible;
+}
+
+.grupo-botoes-placar {
+    padding: 4px 0 12px;
+}
+
+/* ---- Etapa da corrida: cabeçalho enxuto ---- */
+body.em-corrida .topo-olimpico .ornamento,
+body.em-corrida .topo-olimpico .title {
+    display: none;
+}
+
+#tela_3.tela-larga {
+    max-width: 1300px;
+    height: 100%;
+    padding: 12px 16px 14px;
+    gap: 8px;
+}
+
+#tela_3 .header-mini {
+    margin-bottom: 0;
+}
+
+.header-dir {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-mini {
+    padding: 5px 12px;
+    font-size: 0.68rem;
+}
+
+/* ---- Pista grande (ocupa toda a área disponível) ---- */
+.pista-palco {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pista-container {
+    --x0: 7%;
+    --x1: 90%;
+    zoom: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-height: calc(var(--n, 4) * 130px);
+    margin: 0;
+    border-radius: 16px;
+    background: #0f0c0a;
+    border: 3px solid var(--gold-mid);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+}
+
+.pista-areia {
+    position: absolute;
+    inset: 6px;
+    border-radius: 11px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #2b2019 0%, #211812 100%);
+    border: 1px solid rgba(250, 225, 135, 0.24);
+}
+
+.faixa-raia {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.faixa-raia.par {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.raia-linha {
+    position: absolute;
+    left: var(--x0);
+    right: calc(100% - 94%);
+    border-top: 2px dashed var(--cor-raia);
+    opacity: 0.5;
+}
+
+.marco {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed rgba(250, 225, 135, 0.22);
+}
+
+.marco b {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold-light);
+    opacity: 0.55;
+}
+
+.linha-largada {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--x0) - 2%);
+    border-left: 3px dashed rgba(255, 255, 255, 0.8);
+}
+
+.faixa-chegada {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 94%;
+    width: 18px;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #111111 0% 50%) 0 0 / 18px 18px;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+}
+
+/* ---- Cavalos grandes ---- */
+.corredor {
+    width: var(--runner-w, 90px);
+    margin-top: calc(var(--sprite-h, 40px) * -1 - 12px);
+}
+
+.corredor .sprite {
+    height: var(--sprite-h, 40px);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.corredor .sprite-emoji {
+    font-size: calc(var(--sprite-h, 40px) * 0.85);
+    line-height: 1;
+}
+
+.corredor .cavalo-tag {
+    font-size: clamp(9px, calc(var(--sprite-h, 40px) * 0.2), 14px);
+    padding: 1px 8px;
+    margin-bottom: 0;
+}
+
+.corredor::before {
+    width: calc(var(--sprite-h, 40px) * 0.9);
+    height: calc(var(--sprite-h, 40px) * 0.16);
+    bottom: -4px;
+}
+
+.corredor::after {
+    width: calc(var(--sprite-h, 40px) * 0.22);
+    height: calc(var(--sprite-h, 40px) * 0.22);
+    left: calc(var(--sprite-h, 40px) * 0.1);
+    bottom: 0;
+}
+
+.corredor .posto {
+    top: calc(var(--sprite-h, 40px) * 0.4);
+    left: 100%;
+    right: auto;
+    margin-left: 6px;
+    font-size: clamp(12px, calc(var(--sprite-h, 40px) * 0.3), 22px);
+}
+
+/* ---- Contagem regressiva ---- */
+.contagem {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: clamp(4rem, 14vw, 9rem);
+    color: var(--gold-bright);
+    text-shadow: 0 0 40px rgba(250, 225, 135, 0.85), 0 4px 18px #000;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+}
+
+.contagem.pulsa {
+    animation: pulsoContagem 0.7s ease-out forwards;
+}
+
+@keyframes pulsoContagem {
+    0%   { transform: scale(1.7); opacity: 0; }
+    30%  { transform: scale(1);   opacity: 1; }
+    80%  { transform: scale(0.97); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.2; }
+}
+
+@media (max-width: 960px) {
+    .pista-container {
+        zoom: 1;
+        max-height: calc(var(--n, 4) * 76px);
+    }
+}
+
+/* o cavalo fica inteiro dentro da própria raia: etiqueta + sprite acima da linha de base */
+.corredor {
+    margin-top: calc(var(--sprite-h, 40px) * -1 - 24px);
+}
+
+.corredor .cavalo-tag {
+    margin-bottom: 4px;
+}
+
+.corredor::before {
+    bottom: -3px;
+}
+
+/* marcações de 25%, 50% e 75% removidas */
+.marco {
+    display: none;
+}
