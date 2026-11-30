@@ -5,27 +5,121 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dinâmica - Turfe</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="mitologia.css">
 </head>
 
 <body>
-    <h3 class="title">TURFE</h3>
-    <div class="form">
-        <p>
-            Quantidade de cavalos:
-            <input type="text" id="ipt_cavalos">
-        </p>
-        <p>
-            Tamanho do turfe:
-            <input type="text" id="ipt_tamanho">
-        </p>
-        <button onclick="cadastrar()">Cadastrar Corrida</button><br><br>
-        <button onclick="corrida()">Dar largada</button>
+    <div class="bg-stars"></div>
+    <div class="bg-aura"></div>
+    <div class="bg-colunas"></div>
 
+    <div class="layout-fixo">
+        <header class="topo-olimpico">
+            <span class="ornamento">✦ HIPÓDROMO SAGRADO DO OLIMPO ✦</span>
+            <h3 class="title">TURFE</h3>
+
+            <div class="stepper">
+                <div class="etapa ativa" id="etapa_1">
+                    <span>1</span>
+                    <b>Cadastro</b>
+                </div>
+                <div class="etapa-linha"></div>
+                <div class="etapa" id="etapa_2">
+                    <span>2</span>
+                    <b>Nomes</b>
+                </div>
+                <div class="etapa-linha"></div>
+                <div class="etapa" id="etapa_3">
+                    <span>3</span>
+                    <b>Corrida</b>
+                </div>
+                <div class="etapa-linha"></div>
+                <div class="etapa" id="etapa_4">
+                    <span>4</span>
+                    <b>Placar</b>
+                </div>
+            </div>
+        </header>
+
+        <main class="palco-telas">
+            <section id="tela_1" class="card-templo tela-unica">
+                <span class="canto tl"></span>
+                <span class="canto tr"></span>
+                <span class="canto bl"></span>
+                <span class="canto br"></span>
+
+                <span class="ornamento">✦ ETAPA 1 DE 4 ✦</span>
+                <h4 class="subtitulo-card">Invocação dos Corredores</h4>
+                <p class="descricao-tela">Escolha quantos cavalos vão disputar e quantas rodadas terá o turfe.</p>
+
+                <div class="form">
+                    <p class="campo-linha">
+                        <label>Quantidade de cavalos:</label>
+                        <input type="text" id="ipt_cavalos" placeholder="2 a 6">
+                    </p>
+                    <p class="campo-linha">
+                        <label>Quantidade de rodadas:</label>
+                        <input type="text" id="ipt_tamanho" placeholder="1 a 10 rodadas">
+                    </p>
+                    <div class="grupo-botoes-unico">
+                        <button class="btn btn-gold" onclick="prepararNomes()">Continuar para Nomes</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tela_2" class="card-templo tela-unica" style="display: none;">
+                <span class="canto tl"></span>
+                <span class="canto tr"></span>
+                <span class="canto bl"></span>
+                <span class="canto br"></span>
+
+                <span class="ornamento">✦ ETAPA 2 DE 4 ✦</span>
+                <h4 class="subtitulo-card">Batismo dos Corredores</h4>
+
+                <div id="div_inputs_nomes" class="lista-inputs-nomes"></div>
+
+                <div class="grupo-botoes-unico">
+                    <button class="btn btn-gold" onclick="cadastrar()">Confirmar Cavalos</button>
+                </div>
+
+                <div id="div_msg"></div>
+
+                <div id="area_largada" class="grupo-botoes-unico" style="display: none;">
+                    <button class="btn btn-emerald" onclick="corrida()">Dar largada</button>
+                </div>
+            </section>
+
+            <section id="tela_3" class="card-templo tela-larga" style="display: none;">
+                <span class="canto tl"></span>
+                <span class="canto tr"></span>
+                <span class="canto bl"></span>
+                <span class="canto br"></span>
+
+                <div class="header-mini">
+                    <h4>Pista Reta dos Deuses — Etapa 3 de 4</h4>
+                    <span id="lbl_rodadas_pista">Disputa em andamento</span>
+                </div>
+
+                <div id="exibir_pista" class="pista-palco"></div>
+
+                <div class="grupo-botoes-unico">
+                    <button class="btn btn-gold" onclick="irPlacar()">Ver Placar Final</button>
+                </div>
+            </section>
+
+            <section id="tela_4" class="tela-placar" style="display: none;">
+                <div id="exibir" class="exibir-container"></div>
+
+                <div class="grupo-botoes-placar">
+                    <button class="btn btn-emerald" onclick="corrida()">Correr Novamente</button>
+                    <button class="btn btn-gold" onclick="novoCadastro()">Novo Cadastro</button>
+                </div>
+            </section>
+        </main>
     </div>
-    <br>
-    <div id="div_msg"></div> <br>
-    <div id="exibir"></div>
 </body>
 
 </html>
@@ -35,13 +129,40 @@
     const vt_rodadas = []
     const vt_mitologia = ['Unicórnio', 'Centauro', 'Mula-sem-cabeça', 'Pégaso', 'Kirin', 'Sleipnir', 'Shadhavarr']
 
+    function prepararNomes() {
+        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
+            let ax_qtd = Number(ipt_cavalos.value)
+            let htmlInputs = ''
+            for (let i = 0; i < ax_qtd; i++) {
+                htmlInputs += `
+                    <div class="campo-nome-div cor-${i}">
+                        <label for="ipt_nome_${i}">Nome do ${i + 1}º cavalo (${vt_mitologia[i]}):</label>
+                        <input type="text" id="ipt_nome_${i}" placeholder="Digite o nome do ${i + 1}º cavalo">
+                    </div>
+                `
+            }
+            div_inputs_nomes.innerHTML = htmlInputs
+            div_msg.innerHTML = ''
+            area_largada.style.display = 'none'
+
+            tela_1.style.display = 'none'
+            tela_2.style.display = 'flex'
+            etapa_2.className = 'etapa ativa'
+        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
+    }
+
     function cadastrar() {
         let msg = ''
         if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
+            vt_cavalos.length = 0
             let ax_qtd = Number(ipt_cavalos.value)
             let vt_nomes = []
             for (let i = 0; i < ax_qtd; i++) {
-                let nome = prompt(`Digite o nome ${i + 1}º cavalo:`)
+                let inputNome = document.getElementById(`ipt_nome_${i}`)
+                let nome = inputNome ? inputNome.value.trim() : ''
+                if (nome == '') {
+                    nome = `${vt_mitologia[i]} ${i + 1}`
+                }
                 vt_nomes.push(nome)
 
                 vt_cavalos.push({
@@ -52,18 +173,37 @@
                 })
             }
 
-            // inserir mensagem para cadastro dos cavalos
-            msg = `<p>Cavalos cadastrados: ${vt_cavalos.map(c => c.nome).join(', ')}</p>`;
+            msg = `<p class="msg-cadastro">Cavalos cadastrados: ${vt_cavalos.map(c => c.nome).join(', ')}</p>`;
             div_msg.innerHTML = msg
 
+            let listaCards = '<div class="lista-cavalos">'
+            for (let i = 0; i < vt_cavalos.length; i++) {
+                listaCards += `
+                    <div class="item-cavalo cor-${i}">
+                        <span class="raia-badge">0${vt_cavalos[i].id}</span>
+                        <div class="cavalo-dados">
+                            <strong>${vt_cavalos[i].nome}</strong>
+                            <small>${vt_mitologia[i]}</small>
+                        </div>
+                    </div>
+                `
+            }
+            listaCards += '</div>'
+            div_msg.innerHTML += listaCards
+            area_largada.style.display = 'flex'
 
         } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
     }
 
-    // criar lógica da corrida
     function corrida() {
         if (ipt_tamanho.value >= 1 && ipt_tamanho.value <= 10) {
             if (vt_cavalos.length > 1) {
+                vt_rodadas.length = 0
+                for (let c = 0; c < vt_cavalos.length; c++) {
+                    vt_cavalos[c].posicao = 0
+                    vt_cavalos[c].vell = 0
+                }
+
                 let n_rodadas = Number(ipt_tamanho.value)
                 for (let i = 0; i < n_rodadas; i++) {
                     const rodada = {
@@ -107,6 +247,179 @@
             }
         }
         console.log(podio)
+
+        let cavalosFinais = vt_rodadas[ultima_rodada].cavalos
+        let maiorPosicao = podio[0].posicao
+
+        let ranking = []
+        for (let c = 0; c < cavalosFinais.length; c++) {
+            ranking.push(cavalosFinais[c])
+        }
+        for (let i = 0; i < ranking.length; i++) {
+            for (let j = i + 1; j < ranking.length; j++) {
+                if (ranking[j].posicao > ranking[i].posicao) {
+                    let aux = ranking[i]
+                    ranking[i] = ranking[j]
+                    ranking[j] = aux
+                }
+            }
+        }
+
+        let campeao = ranking[0]
+        let mitologiaCampeao = vt_mitologia[campeao.id - 1]
+        let campeaoEhPegaso = mitologiaCampeao == 'Pégaso'
+
+        let pistasSvg = ''
+        let corredoresHtml = ''
+        for (let c = 0; c < cavalosFinais.length; c++) {
+            let cav = cavalosFinais[c]
+            let yRaia = 42 + c * 32
+            let percentualRodada = ((cav.posicao / maiorPosicao) * 100).toFixed(1)
+            let iconeCavalo = vt_mitologia[cav.id - 1] == 'Pégaso' ? '🪽🐎' : '🐎'
+
+            pistasSvg += `
+                <line x1="66" y1="${yRaia}" x2="694" y2="${yRaia}" class="raia-svg raia-cor-${c}"/>
+            `
+
+            corredoresHtml += `
+                <div class="cavalo-pista raia-path-${c} cor-${c}" style="--destino: ${percentualRodada}%;">
+                    <span class="cavalo-tag">0${cav.id} • ${cav.nome}</span>
+                    <span class="cavalo-icone">${iconeCavalo}</span>
+                </div>
+            `
+        }
+
+        lbl_rodadas_pista.innerHTML = `${vt_rodadas.length} rodadas disputadas`
+
+        exibir_pista.innerHTML = `
+            <div class="pista-container">
+                <svg viewBox="0 0 760 250" class="svg-oval">
+                    <rect x="16" y="14" width="728" height="222" rx="14" ry="14" class="borda-externa"/>
+                    <rect x="22" y="20" width="716" height="210" rx="10" ry="10" class="areia-oval"/>
+                    ${pistasSvg}
+                    <line x1="66" y1="20" x2="66" y2="230" class="linha-chegada"/>
+                    <line x1="694" y1="20" x2="694" y2="230" class="linha-chegada"/>
+                    <text x="380" y="122" text-anchor="middle" class="texto-arena" opacity="0.22">PISTA SAGRADA</text>
+                    <text x="380" y="138" text-anchor="middle" class="subtexto-arena" opacity="0.25">LARGADA ➔ CHEGADA</text>
+                </svg>
+                ${corredoresHtml}
+            </div>
+        `
+
+        let bannerVitoria = campeaoEhPegaso
+            ? `<div class="banner-vitoria pegaso-vitoria">🪽 BENÇÃO CELESTE DE PÉGASO • ${campeao.nome} VOOU PARA A VITÓRIA 🪽</div>`
+            : `<div class="banner-vitoria campeao-vitoria">✦ GRANDE CAMPEÃO DO OLIMPO • ${campeao.nome} (${mitologiaCampeao}) ✦</div>`
+
+        let htmlPlacar = `
+            <div class="card-templo box-podio ${campeaoEhPegaso ? 'podio-pegaso' : 'podio-campeao'}">
+                <div class="header-mini">
+                    <h4>🏆 Pódio Final — Etapa 4 de 4</h4>
+                    <span>${campeaoEhPegaso ? '🪽 Glória de Pégaso' : 'Por posição acumulada'}</span>
+                </div>
+                ${bannerVitoria}
+                <div class="podio-degraus">
+                    <div class="degrau prata">
+                        <span class="medalha">2º</span>
+                        <strong>${ranking[1].nome}</strong>
+                        <small>${vt_mitologia[ranking[1].id - 1]}</small>
+                        <div class="bloco-degrau">
+                            <span>Pos: ${ranking[1].posicao.toFixed(1)}</span>
+                            <b>${ranking[1].vell.toFixed(1)}s</b>
+                        </div>
+                    </div>
+
+                    <div class="degrau ouro ${campeaoEhPegaso ? 'degrau-pegaso' : 'degrau-vencedor'}">
+                        <span class="coroa">${campeaoEhPegaso ? '🪽👑' : '👑'}</span>
+                        <span class="medalha">1º</span>
+                        <strong>${ranking[0].nome}</strong>
+                        <small>${vt_mitologia[ranking[0].id - 1]}</small>
+                        <div class="bloco-degrau">
+                            <span>Pos: ${ranking[0].posicao.toFixed(1)}</span>
+                            <b>${ranking[0].vell.toFixed(1)}s</b>
+                        </div>
+                    </div>
+        `
+
+        if (ranking.length >= 3) {
+            htmlPlacar += `
+                    <div class="degrau bronze">
+                        <span class="medalha">3º</span>
+                        <strong>${ranking[2].nome}</strong>
+                        <small>${vt_mitologia[ranking[2].id - 1]}</small>
+                        <div class="bloco-degrau">
+                            <span>Pos: ${ranking[2].posicao.toFixed(1)}</span>
+                            <b>${ranking[2].vell.toFixed(1)}s</b>
+                        </div>
+                    </div>
+            `
+        }
+
+        htmlPlacar += `
+                </div>
+            </div>
+
+            <div class="card-templo box-rodadas ${campeaoEhPegaso ? 'rodadas-pegaso' : ''}">
+                <div class="header-mini">
+                    <h4>Registro das Rodadas (vt_rodadas)</h4>
+                    <span>Velocidade (s) • Posição acumulada</span>
+                </div>
+                <div class="grid-rodadas">
+        `
+
+        for (let i = 0; i < vt_rodadas.length; i++) {
+            let rod = vt_rodadas[i]
+            let maiorRodada = rod.cavalos[0].posicao
+            for (let c = 1; c < rod.cavalos.length; c++) {
+                if (rod.cavalos[c].posicao > maiorRodada) {
+                    maiorRodada = rod.cavalos[c].posicao
+                }
+            }
+
+            htmlPlacar += `
+                <div class="card-rodada">
+                    <div class="rodada-titulo">Rodada ${rod.numero}</div>
+            `
+
+            for (let c = 0; c < rod.cavalos.length; c++) {
+                let cav = rod.cavalos[c]
+                let classeLider = cav.posicao == maiorRodada ? 'lider' : ''
+                htmlPlacar += `
+                    <div class="linha-rodada ${classeLider}">
+                        <span><i class="ponto cor-${c}"></i> ${cav.nome}</span>
+                        <b>${cav.vell.toFixed(1)}s • Pos ${cav.posicao.toFixed(1)}</b>
+                    </div>
+                `
+            }
+
+            htmlPlacar += `</div>`
+        }
+
+        htmlPlacar += `</div></div>`
+        exibir.innerHTML = htmlPlacar
+
+        tela_1.style.display = 'none'
+        tela_2.style.display = 'none'
+        tela_4.style.display = 'none'
+        tela_3.style.display = 'flex'
+        etapa_3.className = 'etapa ativa'
+        etapa_4.className = 'etapa'
+    }
+
+    function irPlacar() {
+        tela_3.style.display = 'none'
+        tela_4.style.display = 'flex'
+        etapa_4.className = 'etapa ativa'
+    }
+
+    function novoCadastro() {
+        tela_2.style.display = 'none'
+        tela_3.style.display = 'none'
+        tela_4.style.display = 'none'
+        tela_1.style.display = 'flex'
+        etapa_1.className = 'etapa ativa'
+        etapa_2.className = 'etapa'
+        etapa_3.className = 'etapa'
+        etapa_4.className = 'etapa'
     }
 
 </script>
