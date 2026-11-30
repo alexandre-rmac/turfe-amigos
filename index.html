@@ -33,13 +33,9 @@
 <script>
     const vt_cavalos = []
     const vt_rodadas = []
-    
+    const vt_mitologia = ['Unicórnio', 'Centauro', 'Mula-sem-cabeça', 'Pégaso', 'Kirin', 'Sleipnir', 'Shadhavarr']
+
     function cadastrar() {
-
-        // escrever mensagem de cadastro para cad cavalo registrado.
-        //colocar input no cadastro
-
-        //alterar innrer html
         let msg = ''
         if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
             let ax_qtd = Number(ipt_cavalos.value)
@@ -48,54 +44,69 @@
                 let nome = prompt(`Digite o nome ${i + 1}º cavalo:`)
                 vt_nomes.push(nome)
 
-                let cavalo = {
+                vt_cavalos.push({
                     id: i + 1,
                     nome: nome,
                     posicao: 0,
                     vell: 0
-                }
-                vt_cavalos.push(cavalo)
+                })
             }
-            vt_rodadas.push(vt_cavalos)
 
             // inserir mensagem para cadastro dos cavalos
+            msg = `<p>Cavalos cadastrados: ${vt_cavalos.map(c => c.nome).join(', ')}</p>`;
+            div_msg.innerHTML = msg
+
 
         } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
     }
 
-    // modelo para incrementar a posição do cavalo (vell)
-
-
-    //botar uma repetição para jogar o valor para o cavalo
-
-
     // criar lógica da corrida
     function corrida() {
         if (ipt_tamanho.value >= 1 && ipt_tamanho.value <= 10) {
-            let n_rodadas = Number(ipt_tamanho.value)
-            for (let i = 0; i < n_rodadas; i++) {
-                let rodada = {
-                    numero: i + 1,
-                    cavalos: []
+            if (vt_cavalos.length > 1) {
+                let n_rodadas = Number(ipt_tamanho.value)
+                for (let i = 0; i < n_rodadas; i++) {
+                    const rodada = {
+                        numero: i + 1,
+                        cavalos: []
+                    }
+
+                    for (let c = 0; c < vt_cavalos.length; c++) {
+                        let vell = Number((Math.random() * 2 + 7).toFixed(1))
+                        let posicaoAnterior = vt_cavalos[c].posicao
+                        vt_cavalos[c].vell = vell
+                        vt_cavalos[c].posicao += vell
+
+                        rodada.cavalos.push({
+                            id: vt_cavalos[c].id,
+                            nome: vt_cavalos[c].nome,
+                            vell: vt_cavalos[c].vell,
+                            posicao: vt_cavalos[c].posicao,
+                        })
+                    }
+
+                    vt_rodadas.push(rodada)
                 }
 
-                for (let c = 0; c < vt_cavalos.length; c++) {
-                    let random = Number((Math.random() * 2 + 7).toFixed(1))
-                    let cavalo = vt_cavalos[c]
-                    cavalo.vell = random
-                    cavalo.posicao += random
-                    console.log(cavalo)
-                    rodada.cavalos.push(cavalo)
-                }
+                podio()
 
-                vt_rodadas.push(rodada)
-            }
-            // console.log(vt_rodadas)
+            } else alert("Cadastre pelo menos 2 cavalos para corrida")
 
         } else alert("Insira um número de rodadas maior do que 0 e menor ou igual a 10")
 
     }
     function podio(params) {
+        let ultima_rodada = vt_rodadas.length - 1
 
+        let podio = [vt_rodadas[ultima_rodada].cavalos[0]]
+        for (let c = 0; c < vt_rodadas[ultima_rodada].cavalos.length; c++) {
+            if (podio[0].posicao < vt_rodadas[ultima_rodada].cavalos[c].posicao) {
+                podio.unshift(vt_rodadas[ultima_rodada].cavalos[c])
+            } else {
+                podio.push(vt_rodadas[ultima_rodada].cavalos[c])
+            }
+        }
+        console.log(podio)
     }
+
 </script>
