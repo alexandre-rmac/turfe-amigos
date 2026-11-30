@@ -58,7 +58,7 @@
                 <div class="form">
                     <p class="campo-linha">
                         <label>Quantidade de cavalos:</label>
-                        <input type="text" id="ipt_cavalos" placeholder="2 a 6">
+                        <input type="text" id="ipt_cavalos" placeholder="2 a 7">
                     </p>
                     <p class="campo-linha">
                         <label>Quantidade de rodadas:</label>
@@ -128,9 +128,10 @@
     const vt_cavalos = []
     const vt_rodadas = []
     const vt_mitologia = ['Unicórnio', 'Centauro', 'Mula-sem-cabeça', 'Pégaso', 'Kirin', 'Sleipnir', 'Shadhavarr']
+    const vt_imagens = ['unicornio', 'centauro', 'mula-sem-cabeca', 'pegaso', 'kirin', 'sleipnir', 'shadhavarr']
 
     function prepararNomes() {
-        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
+        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
             let ax_qtd = Number(ipt_cavalos.value)
             let htmlInputs = ''
             for (let i = 0; i < ax_qtd; i++) {
@@ -148,12 +149,12 @@
             tela_1.style.display = 'none'
             tela_2.style.display = 'flex'
             etapa_2.className = 'etapa ativa'
-        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
+        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 7")
     }
 
     function cadastrar() {
         let msg = ''
-        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 6) {
+        if (ipt_cavalos.value >= 2 && ipt_cavalos.value <= 7) {
             vt_cavalos.length = 0
             let ax_qtd = Number(ipt_cavalos.value)
             let vt_nomes = []
@@ -192,7 +193,7 @@
             div_msg.innerHTML += listaCards
             area_largada.style.display = 'flex'
 
-        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 6")
+        } else alert("Insira uma quantidade de cavalos com no minimo 2 e no máximo 7")
     }
 
     function corrida() {
@@ -273,7 +274,7 @@
         let corredoresHtml = ''
         for (let c = 0; c < cavalosFinais.length; c++) {
             let cav = cavalosFinais[c]
-            let yRaia = 42 + c * 32
+            let yRaia = 41 + c * 28
             let percentualRodada = ((cav.posicao / maiorPosicao) * 100).toFixed(1)
             let iconeCavalo = vt_mitologia[cav.id - 1] == 'Pégaso' ? '🪽🐎' : '🐎'
 
@@ -317,6 +318,9 @@
                     <span>${campeaoEhPegaso ? '🪽 Glória de Pégaso' : 'Por posição acumulada'}</span>
                 </div>
                 ${bannerVitoria}
+                <div class="imagem-vencedor">
+                    <img src="imagens/${vt_imagens[campeao.id - 1]}.jpg" alt="${mitologiaCampeao}">
+                </div>
                 <div class="podio-degraus">
                     <div class="degrau prata">
                         <span class="medalha">2º</span>

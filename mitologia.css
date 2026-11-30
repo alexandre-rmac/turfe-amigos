@@ -26,6 +26,7 @@
     --raia-3: #4cc9f0;
     --raia-4: #ffd166;
     --raia-5: #90e0ef;
+    --raia-6: #b9f27c;
 }
 
 *,
@@ -628,6 +629,7 @@ body {
 .cor-3 { --cor-raia: var(--raia-3); }
 .cor-4 { --cor-raia: var(--raia-4); }
 .cor-5 { --cor-raia: var(--raia-5); }
+.cor-6 { --cor-raia: var(--raia-6); }
 
 .header-mini {
     display: flex;
@@ -724,6 +726,7 @@ body {
 .raia-cor-3 { stroke: var(--raia-3); }
 .raia-cor-4 { stroke: var(--raia-4); }
 .raia-cor-5 { stroke: var(--raia-5); }
+.raia-cor-6 { stroke: var(--raia-6); }
 
 .cavalo-pista {
     position: absolute;
@@ -751,12 +754,13 @@ body {
     filter: blur(4px);
 }
 
-.raia-path-0 { offset-path: path("M 66 42 L 694 42"); }
-.raia-path-1 { offset-path: path("M 66 74 L 694 74"); }
-.raia-path-2 { offset-path: path("M 66 106 L 694 106"); }
-.raia-path-3 { offset-path: path("M 66 138 L 694 138"); }
-.raia-path-4 { offset-path: path("M 66 170 L 694 170"); }
-.raia-path-5 { offset-path: path("M 66 202 L 694 202"); }
+.raia-path-0 { offset-path: path("M 66 41 L 694 41"); }
+.raia-path-1 { offset-path: path("M 66 69 L 694 69"); }
+.raia-path-2 { offset-path: path("M 66 97 L 694 97"); }
+.raia-path-3 { offset-path: path("M 66 125 L 694 125"); }
+.raia-path-4 { offset-path: path("M 66 153 L 694 153"); }
+.raia-path-5 { offset-path: path("M 66 181 L 694 181"); }
+.raia-path-6 { offset-path: path("M 66 209 L 694 209"); }
 
 .cavalo-tag {
     font-family: 'Cinzel', serif;
@@ -1249,4 +1253,81 @@ body {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Janelas baixas: o pódio encolhe para a imagem continuar visível acima dele */
+@media (min-width: 961px) and (max-height: 760px) {
+    .topo-olimpico .ornamento { display: none; }
+    .box-podio { padding-top: 12px; padding-bottom: 12px; }
+    .box-podio .banner-vitoria { font-size: 0.66rem; padding: 3px 8px; }
+    .box-podio .podio-degraus { padding-top: 0; }
+    .box-podio .coroa { font-size: 1.1rem; line-height: 1.2; }
+    .box-podio .degrau small { margin-bottom: 3px; }
+    .box-podio .bloco-degrau { gap: 1px; padding: 2px 4px; }
+    .box-podio .degrau.ouro .bloco-degrau { height: 11dvh; min-height: 46px; }
+    .box-podio .degrau.prata .bloco-degrau { height: 9.5dvh; min-height: 42px; }
+    .box-podio .degrau.bronze .bloco-degrau { height: 8dvh; min-height: 38px; }
+}
+
+/* Arte do campeão como fundo de todo o card do pódio */
+/* Limita a altura para o fundo não cortar demais a criatura */
+@media (min-width: 961px) {
+    .exibir-container > .box-podio {
+        max-height: 540px;
+    }
+}
+
+.box-podio > .imagem-vencedor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.box-podio > :not(.imagem-vencedor, .canto) {
+    position: relative;
+    z-index: 1;
+}
+
+.imagem-vencedor img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* preenche o card sem distorcer */
+    object-position: 50% center;
+    animation: surgirSuave 0.6s ease;
+}
+
+/* Enquadramento de cada criatura */
+.imagem-vencedor img[alt="Pégaso"] { object-position: 27% center; }
+.imagem-vencedor img[alt="Unicórnio"] { object-position: 44% center; }
+.imagem-vencedor img[alt="Kirin"] { object-position: 40% center; }
+.imagem-vencedor img[alt="Mula-sem-cabeça"] { object-position: 30% center; }
+
+/* Escurece o topo e a base para os textos continuarem legíveis */
+.imagem-vencedor::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(5, 8, 17, 0.85) 0%,
+        rgba(5, 8, 17, 0.15) 28%,
+        rgba(5, 8, 17, 0.1) 55%,
+        rgba(5, 8, 17, 0.85) 100%);
+}
+
+.box-podio .header-mini h4,
+.box-podio .degrau strong,
+.box-podio .degrau small,
+.box-podio .medalha {
+    text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+
+.box-podio .degrau small {
+    color: var(--ivory-soft);
+}
+
+.box-podio .banner-vitoria {
+    background-color: rgba(5, 8, 17, 0.65);
 }
